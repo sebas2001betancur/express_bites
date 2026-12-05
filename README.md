@@ -49,7 +49,7 @@ Los archivos de Firebase **no están en el repositorio** (están en `.gitignore`
    Esto crea `lib/firebase_options.dart`, `android/app/google-services.json` y `firebase.json`.
 6. Publicar las reglas de seguridad, de una de dos formas:
    - Pegar el contenido de [`firestore.rules`](firestore.rules) en **Firestore → Reglas** de la consola y pulsar **Publicar**.
-   - O desde la terminal: `firebase deploy --only firestore:rules`
+   - O desde la terminal: agregar a `firebase.json` (lo genera `flutterfire configure`) la entrada `"firestore": { "rules": "firestore.rules" }` y ejecutar `firebase deploy --only firestore:rules --project <ID_DEL_PROYECTO>`
 
 No se necesitan otras claves: la API de clima (Open-Meteo) es pública. [`.env.example`](.env.example) lo explica.
 
