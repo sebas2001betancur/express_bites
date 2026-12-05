@@ -1,6 +1,7 @@
 import 'package:express_bites/data/sqlite/pedidos_local.dart';
 import 'package:express_bites/domain/entities/nuevo_pedido.dart';
 import 'package:express_bites/domain/entities/pedido.dart';
+import 'package:express_bites/domain/entities/pedidos_activos.dart';
 import 'package:express_bites/domain/failures/falla.dart';
 import 'package:express_bites/domain/repositories/pedidos_repository.dart';
 
@@ -49,7 +50,7 @@ class PedidosConRespaldo implements PedidosRepository {
   }
 
   @override
-  Stream<List<Pedido>> observarActivos() => _nube.observarActivos();
+  Stream<PedidosActivos> observarActivos() => _nube.observarActivos();
 
   @override
   Future<void> cambiarEstado(String id, EstadoPedido estado) =>

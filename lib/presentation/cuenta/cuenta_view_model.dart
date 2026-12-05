@@ -32,8 +32,8 @@ class CuentaViewModel extends ChangeNotifier {
   bool enviando = false;
   String? error;
 
-  Future<void> registrar(String correo, String clave, Rol rol) =>
-      _ejecutar(() => _repository.registrar(correo.trim(), clave, rol));
+  Future<void> registrar(String correo, String clave) =>
+      _ejecutar(() => _repository.registrar(correo.trim(), clave));
 
   Future<void> iniciar(String correo, String clave) =>
       _ejecutar(() => _repository.iniciar(correo.trim(), clave));

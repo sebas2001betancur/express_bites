@@ -67,4 +67,43 @@ void main() {
     await esperar();
     expect(vm.lista, hasLength(1));
   });
+
+  group('sin conexión', () {
+    test('expone sinConexion y se recupera al volver la red', () async {
+      pedidos.sinConexion = true;
+      await crear();
+      await esperar();
+      expect(vm.sinConexion, isTrue);
+      expect(vm.lista, hasLength(1));
+      pedidos.sinConexion = false;
+      pedidos.emitir();
+      await esperar();
+      expect(vm.sinConexion, isFalse);
+    });
+
+    test('no marca listo y explica por qué', () async {
+      pedidos.sinConexion = true;
+      final p = await crear();
+      await esperar();
+      expect(vm.marcarListo(p), 'Esta acción necesita internet');
+      await esperar();
+      expect(vm.lista!.single.estado, EstadoPedido.enPreparacion);
+    });
+
+    test('no entrega por código y explica por qué', () async {
+      final p = await crear();
+      await esperar();
+      vm.marcarListo(p);
+      await esperar();
+      pedidos.sinConexion = true;
+      pedidos.emitir();
+      await esperar();
+      expect(
+        await vm.entregarPorCodigo(p.claimId),
+        'Esta acción necesita internet',
+      );
+      await esperar();
+      expect(vm.lista!.single.estado, EstadoPedido.listo);
+    });
+  });
 }

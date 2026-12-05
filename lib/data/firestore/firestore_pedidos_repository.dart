@@ -3,6 +3,7 @@ import 'package:express_bites/data/dtos/pedido_dto.dart';
 import 'package:express_bites/data/proteger.dart';
 import 'package:express_bites/domain/entities/nuevo_pedido.dart';
 import 'package:express_bites/domain/entities/pedido.dart';
+import 'package:express_bites/domain/entities/pedidos_activos.dart';
 import 'package:express_bites/domain/failures/falla.dart';
 import 'package:express_bites/domain/repositories/pedidos_repository.dart';
 
@@ -47,16 +48,18 @@ class FirestorePedidosRepository implements PedidosRepository {
       );
 
   @override
-  Stream<List<Pedido>> observarActivos() => _coleccion
+  Stream<PedidosActivos> observarActivos() => _coleccion
       .where(
         'estado',
         whereIn: [EstadoPedido.enPreparacion.codigo, EstadoPedido.listo.codigo],
       )
       .snapshots(includeMetadataChanges: true)
       .map(
-        (datos) =>
-            datos.docs.map(PedidoDto.desdeFirestore).toList()
-              ..sort((a, b) => a.recogida.compareTo(b.recogida)),
+        (datos) => PedidosActivos(
+          datos.docs.map(PedidoDto.desdeFirestore).toList()
+            ..sort((a, b) => a.recogida.compareTo(b.recogida)),
+          sinConexion: datos.metadata.isFromCache,
+        ),
       );
 
   @override

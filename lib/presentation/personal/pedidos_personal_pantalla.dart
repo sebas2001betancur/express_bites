@@ -76,6 +76,13 @@ class _PedidosPersonalPantallaState extends State<PedidosPersonalPantalla> {
     );
   }
 
+  void _marcarListo(Pedido pedido) {
+    final problema = vm.marcarListo(pedido);
+    if (problema == null) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(problema)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -109,10 +116,13 @@ class _PedidosPersonalPantallaState extends State<PedidosPersonalPantalla> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _validarCodigo,
-        icon: const Icon(Icons.qr_code_2),
-        label: const Text('Validar código'),
+      floatingActionButton: ListenableBuilder(
+        listenable: vm,
+        builder: (context, _) => FloatingActionButton.extended(
+          onPressed: vm.sinConexion ? null : _validarCodigo,
+          icon: const Icon(Icons.qr_code_2),
+          label: const Text('Validar código'),
+        ),
       ),
       body: ListenableBuilder(
         listenable: vm,
@@ -124,7 +134,13 @@ class _PedidosPersonalPantallaState extends State<PedidosPersonalPantalla> {
           }
           return Column(
             children: [
-              if (error != null)
+              if (vm.sinConexion)
+                const AvisoSinConexion(
+                  texto:
+                      'Sin conexión: mostrando lo último guardado. Marcar '
+                      'listo y entregar necesitan internet',
+                ),
+              if (error != null && lista.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.all(8),
                   child: Text(
@@ -136,10 +152,12 @@ class _PedidosPersonalPantallaState extends State<PedidosPersonalPantalla> {
                 ),
               Expanded(
                 child: lista.isEmpty
-                    ? const EstadoMensaje(
-                        icono: Icons.inbox_outlined,
-                        texto: 'No hay pedidos activos',
-                      )
+                    ? (error != null
+                          ? EstadoMensaje(icono: Icons.cloud_off, texto: error)
+                          : const EstadoMensaje(
+                              icono: Icons.inbox_outlined,
+                              texto: 'No hay pedidos activos',
+                            ))
                     : ListView.builder(
                         padding: const EdgeInsets.only(bottom: 88),
                         itemCount: lista.length,
@@ -183,11 +201,11 @@ class _PedidosPersonalPantallaState extends State<PedidosPersonalPantalla> {
               alignment: Alignment.centerRight,
               child: enPreparacion
                   ? FilledButton(
-                      onPressed: () => vm.marcarListo(p),
+                      onPressed: vm.sinConexion ? null : () => _marcarListo(p),
                       child: const Text('Marcar listo'),
                     )
                   : OutlinedButton(
-                      onPressed: _validarCodigo,
+                      onPressed: vm.sinConexion ? null : _validarCodigo,
                       child: const Text('Entregar con código'),
                     ),
             ),

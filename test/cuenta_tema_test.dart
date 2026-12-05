@@ -35,11 +35,14 @@ void main() {
       expect(vm.usuario?.rol, Rol.personal);
     });
 
-    test('registrar envía el correo recortado y el rol', () async {
-      await vm.registrar('  ana@iue.edu.co ', '123456', Rol.personal);
-      expect(repo.registros.single, ('ana@iue.edu.co', Rol.personal));
-      expect(vm.error, isNull);
-    });
+    test(
+      'registrar envía el correo recortado y siempre crea un cliente',
+      () async {
+        await vm.registrar('  ana@iue.edu.co ', '123456');
+        expect(repo.registros.single, ('ana@iue.edu.co', Rol.cliente));
+        expect(vm.error, isNull);
+      },
+    );
 
     test('traduce los códigos de Firebase', () async {
       repo.fallo = const Falla('invalid-credential');
@@ -76,7 +79,7 @@ class _CuentaQueExplota implements CuentaRepository {
   Stream<Usuario?> sesion() => const Stream.empty();
 
   @override
-  Future<void> registrar(String correo, String clave, Rol rol) async {}
+  Future<void> registrar(String correo, String clave) async {}
 
   @override
   Future<void> iniciar(String correo, String clave) async =>

@@ -36,8 +36,13 @@ class _MenuPersonalPantallaState extends State<MenuPersonalPantalla> {
           final error = vm.error;
           return Column(
             children: [
-              if (vm.sinConexion) const AvisoSinConexion(),
-              if (error != null)
+              if (vm.sinConexion)
+                const AvisoSinConexion(
+                  texto:
+                      'Sin conexión: mostrando lo último guardado. Cambiar la '
+                      'disponibilidad necesita internet',
+                ),
+              if (error != null && productos.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.all(8),
                   child: Text(
@@ -48,7 +53,9 @@ class _MenuPersonalPantallaState extends State<MenuPersonalPantalla> {
                   ),
                 ),
               Expanded(
-                child: productos.isEmpty
+                child: productos.isEmpty && error != null
+                    ? EstadoMensaje(icono: Icons.cloud_off, texto: error)
+                    : productos.isEmpty
                     ? EstadoMensaje(
                         icono: Icons.restaurant_menu,
                         texto: 'El menú está vacío',
@@ -66,7 +73,9 @@ class _MenuPersonalPantallaState extends State<MenuPersonalPantalla> {
                                 '${p.categoria} · ${formatoPrecio(p.precio)}',
                               ),
                               value: p.disponible,
-                              onChanged: (v) => vm.cambiarDisponible(p.id, v),
+                              onChanged: vm.sinConexion
+                                  ? null
+                                  : (v) => vm.cambiarDisponible(p.id, v),
                             ),
                         ],
                       ),

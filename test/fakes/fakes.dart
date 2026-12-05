@@ -4,6 +4,7 @@ import 'package:express_bites/domain/entities/catalogo.dart';
 import 'package:express_bites/domain/entities/clima.dart';
 import 'package:express_bites/domain/entities/nuevo_pedido.dart';
 import 'package:express_bites/domain/entities/pedido.dart';
+import 'package:express_bites/domain/entities/pedidos_activos.dart';
 import 'package:express_bites/domain/entities/producto.dart';
 import 'package:express_bites/domain/entities/usuario.dart';
 import 'package:express_bites/domain/failures/falla.dart';
@@ -84,14 +85,18 @@ class PedidosEnMemoria implements PedidosRepository {
   final List<Pedido> pedidos = [];
   final List<String> idsUsados = [];
   final _mios = StreamController<List<Pedido>>();
-  final _activos = StreamController<List<Pedido>>();
+  final _activos = StreamController<PedidosActivos>();
+  bool sinConexion = false;
   int _siguiente = 1;
   Falla? falloAlCrear;
 
   void emitir() {
     _mios.add(List.of(pedidos));
     _activos.add(
-      pedidos.where((p) => p.estado != EstadoPedido.entregado).toList(),
+      PedidosActivos(
+        pedidos.where((p) => p.estado != EstadoPedido.entregado).toList(),
+        sinConexion: sinConexion,
+      ),
     );
   }
 
@@ -123,7 +128,7 @@ class PedidosEnMemoria implements PedidosRepository {
   Stream<List<Pedido>> observarMios(String uid) => _mios.stream;
 
   @override
-  Stream<List<Pedido>> observarActivos() => _activos.stream;
+  Stream<PedidosActivos> observarActivos() => _activos.stream;
 
   @override
   Future<void> cambiarEstado(String id, EstadoPedido estado) async {
@@ -146,7 +151,7 @@ class ClimaFalso implements ClimaRepository {
 
 class CuentaFalsa implements CuentaRepository {
   final _sesion = StreamController<Usuario?>();
-  final registros = <(String, Rol)>[];
+  final registros = <(String, Rol)>[]; // el rol siempre es cliente
   Falla? fallo;
 
   void emitir(Usuario? usuario) => _sesion.add(usuario);
@@ -155,9 +160,9 @@ class CuentaFalsa implements CuentaRepository {
   Stream<Usuario?> sesion() => _sesion.stream;
 
   @override
-  Future<void> registrar(String correo, String clave, Rol rol) async {
+  Future<void> registrar(String correo, String clave) async {
     if (fallo != null) throw fallo!;
-    registros.add((correo, rol));
+    registros.add((correo, Rol.cliente));
   }
 
   @override

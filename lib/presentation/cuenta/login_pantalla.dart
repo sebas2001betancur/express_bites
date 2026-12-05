@@ -1,4 +1,3 @@
-import 'package:express_bites/domain/entities/usuario.dart';
 import 'package:express_bites/presentation/cuenta/cuenta_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -16,7 +15,6 @@ class _LoginPantallaState extends State<LoginPantalla> {
   final _correo = TextEditingController();
   final _clave = TextEditingController();
   bool _registro = false;
-  Rol _rol = Rol.cliente;
 
   CuentaViewModel get vm => widget.viewModel;
 
@@ -30,7 +28,7 @@ class _LoginPantallaState extends State<LoginPantalla> {
   void _enviar() {
     if (!_formKey.currentState!.validate()) return;
     if (_registro) {
-      vm.registrar(_correo.text, _clave.text, _rol);
+      vm.registrar(_correo.text, _clave.text);
     } else {
       vm.iniciar(_correo.text, _clave.text);
     }
@@ -122,31 +120,6 @@ class _LoginPantallaState extends State<LoginPantalla> {
                           return null;
                         },
                       ),
-                      if (_registro) ...[
-                        const SizedBox(height: 20),
-                        Text(
-                          'Tipo de cuenta',
-                          style: tema.textTheme.titleSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          children: [
-                            ChoiceChip(
-                              label: const Text('Cliente'),
-                              selected: _rol == Rol.cliente,
-                              onSelected: (_) =>
-                                  setState(() => _rol = Rol.cliente),
-                            ),
-                            ChoiceChip(
-                              label: const Text('Personal de barra'),
-                              selected: _rol == Rol.personal,
-                              onSelected: (_) =>
-                                  setState(() => _rol = Rol.personal),
-                            ),
-                          ],
-                        ),
-                      ],
                       if (vm.error != null) ...[
                         const SizedBox(height: 16),
                         Text(
@@ -168,6 +141,15 @@ class _LoginPantallaState extends State<LoginPantalla> {
                           ),
                         ),
                       ),
+                      if (_registro) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Las cuentas del personal de barra las crea el '
+                          'administrador.',
+                          textAlign: TextAlign.center,
+                          style: tema.textTheme.bodySmall,
+                        ),
+                      ],
                     ],
                   ),
                 ),

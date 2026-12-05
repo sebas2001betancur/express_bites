@@ -12,9 +12,9 @@ class FirebaseCuentaRepository implements CuentaRepository {
   final _auth = FirebaseAuth.instance;
   final _usuarios = FirebaseFirestore.instance.collection('usuarios');
 
-  /// Rol elegido en un registro en curso: authStateChanges puede avisar antes
-  /// de que el documento usuarios/{uid} exista.
-  Rol? _rolDeRegistro;
+  /// True durante un registro en curso: authStateChanges puede avisar antes
+  /// de que el documento usuarios/{uid} exista (los registros son de clientes).
+  bool _registrando = false;
 
   @override
   Stream<Usuario?> sesion() => _auth.authStateChanges().asyncMap((user) async {
@@ -23,13 +23,12 @@ class FirebaseCuentaRepository implements CuentaRepository {
       return null;
     }
     final guardado = await _sesion.leer();
-    final rolPendiente = _rolDeRegistro;
     final Usuario usuario;
-    if (rolPendiente != null) {
+    if (_registrando) {
       usuario = Usuario(
         uid: user.uid,
         correo: user.email ?? '',
-        rol: rolPendiente,
+        rol: Rol.cliente,
       );
     } else if (guardado != null && guardado.uid == user.uid) {
       return guardado; // sin red también funciona
@@ -46,8 +45,8 @@ class FirebaseCuentaRepository implements CuentaRepository {
   });
 
   @override
-  Future<void> registrar(String correo, String clave, Rol rol) async {
-    _rolDeRegistro = rol;
+  Future<void> registrar(String correo, String clave) async {
+    _registrando = true;
     try {
       final credencial = await proteger(
         () => _auth.createUserWithEmailAndPassword(
@@ -57,10 +56,11 @@ class FirebaseCuentaRepository implements CuentaRepository {
       );
       final uid = credencial.user!.uid;
       await proteger(
-        () => _usuarios.doc(uid).set({'correo': correo, 'rol': rol.name}),
+        () =>
+            _usuarios.doc(uid).set({'correo': correo, 'rol': Rol.cliente.name}),
       );
     } finally {
-      _rolDeRegistro = null;
+      _registrando = false;
     }
   }
 
